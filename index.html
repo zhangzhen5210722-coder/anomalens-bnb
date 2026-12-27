@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnomaLens — BNB Chain AnomaPay v2 Privacy Explorer, PayAddress Studio &amp; Payroll Builder</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="glow glow-gold"></div>
+  <div class="glow glow-crimson"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+          <polygon points="18,3 32,11 32,25 18,33 4,25 4,11" stroke="#F0B90B" stroke-width="2.2" fill="rgba(240,185,11,0.08)" />
+          <circle cx="18" cy="18" r="5.5" stroke="#FF4D6D" stroke-width="2.2" />
+          <circle cx="18" cy="18" r="2" fill="#14F195" />
+        </svg>
+      </div>
+      <div>
+        <h1>AnomaLens <span class="badge-bnb">BNB Chain × AnomaPay v2</span></h1>
+        <p class="subtitle">Live BSC Mainnet Shielded Telemetry · 135-Byte PayAddress Codec · Public vs. Shielded Privacy X-Ray · SDK v2.0.1 Payroll Builder</p>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <span id="rpcPill" class="status-pill status-busy">
+        <span class="dot"></span>
+        <span id="rpcStatusText">Connecting BSC Mainnet (56)...</span>
+      </span>
+      <button id="refreshLiveBtn" class="btn btn-primary" type="button">Refresh Live BSC</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist" aria-label="AnomaLens modules">
+      <button class="tab active" data-tab="telemetry" role="tab" aria-selected="true">1. Live BSC Shielded Telemetry</button>
+      <button class="tab" data-tab="payaddress" role="tab" aria-selected="false">2. 135-Byte PayAddress Studio</button>
+      <button class="tab" data-tab="xray" role="tab" aria-selected="false">3. Public vs. Shielded Privacy X-Ray</button>
+      <button class="tab" data-tab="payroll" role="tab" aria-selected="false">4. Shielded Payroll &amp; SDK Exporter</button>
+    </nav>
+
+    <!-- TAB 1: LIVE BNB SMART CHAIN MAINNET ANOMAPAY V2 TELEMETRY -->
+    <section id="tab-telemetry" class="panel active" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Live BNB Smart Chain Mainnet (<code>chainId: 56</code>) AnomaPay v2 Telemetry</h2>
+          <p class="muted">
+            100% read-only direct JSON-RPC calls to production AnomaPay contracts on BNB Smart Chain:
+            <code>pa-evm</code> Protocol Adapter v2.0.2, <code>anomapay-erc20-forwarder</code>, and canonical <code>Permit2</code>.
+          </p>
+        </div>
+        <span id="rpcSourceChip" class="chip">BSC Mainnet RPC</span>
+      </div>
+
+      <div id="bscAlert" class="alert hidden"></div>
+
+      <div class="grid-4">
+        <article class="kpi-card">
+          <span class="kpi-label">BSC Mainnet Block</span>
+          <strong id="kpiBlock" class="kpi-val mono">—</strong>
+          <span id="kpiLatency" class="kpi-sub">Live eth_blockNumber</span>
+        </article>
+        <article class="kpi-card accent-gold">
+          <span class="kpi-label">Shielded USDT Pool (BSC)</span>
+          <strong id="kpiUsdt" class="kpi-val mono">—</strong>
+          <span class="kpi-sub">Live ERC20Forwarder balanceOf</span>
+        </article>
+        <article class="kpi-card accent-emerald">
+          <span class="kpi-label">Shielded USDC Pool (BSC)</span>
+          <strong id="kpiUsdc" class="kpi-val mono">—</strong>
+          <span class="kpi-sub">Live ERC20Forwarder balanceOf</span>
+        </article>
+        <article class="kpi-card accent-crimson">
+          <span class="kpi-label">Combined Shielded Pool</span>
+          <strong id="kpiTotalUsd" class="kpi-val mono">—</strong>
+          <span id="kpiOtherTokens" class="kpi-sub">USDT + USDC + FDUSD + WBNB</span>
+        </article>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Production BSC Contract &amp; EIP-1967 Proxy Verification</h3>
+            <span id="contractsStatusChip" class="chip">Verifying live...</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>AnomaPay Component</th>
+                  <th>BSC Mainnet Proxy / Contract</th>
+                  <th>Live On-Chain Status</th>
+                </tr>
+              </thead>
+              <tbody id="contractsTableBody">
+                <tr><td colspan="3" class="empty-cell">Querying BNB Smart Chain Mainnet bytecode &amp; EIP-1967 slots...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Live Protocol Adapter Nullifier &amp; Root Verifier</h3>
+            <span class="chip mono">eth_call · 0x96F7...053b</span>
+          </div>
+          <p class="muted small" style="margin-bottom:10px">
+            Query <code>isNullifierContained(bytes32)</code> or <code>isCommitmentTreeRootHistorical(bytes32)</code> live on BNB Smart Chain's Anoma Protocol Adapter without gas or wallet connect.
+          </p>
+          <div class="row-inline">
+            <select id="paMethodSelect" class="input" style="max-width:255px">
+              <option value="isNullifierContained(bytes32)" selected>isNullifierContained(bytes32)</option>
+              <option value="isCommitmentTreeRootHistorical(bytes32)">isCommitmentTreeRootHistorical(bytes32)</option>
+            </select>
+            <input id="bytes32Input" class="input mono flex-1" type="text" value="0x0000000000000000000000000000000000000000000000000000000000000001" aria-label="32-byte hex hash" />
+            <button id="queryPaBtn" class="btn btn-secondary" type="button">Query Live BSC</button>
+          </div>
+          <div id="paQueryResult" class="result-box">
+            <span class="muted small">Live selector &amp; boolean response from <code>0x96F77C57a9fD3C3bD9fa249dEd3D81335BFD053b</code> will appear here.</span>
+          </div>
+
+          <div class="arch-mini">
+            <h4>AnomaPay v2 Settlement Proof Stack on BSC</h4>
+            <ul>
+              <li><strong>Delta Proof:</strong> ECDSA over <code>keccak256(actionTreeRoots || delta.x || delta.y)</code></li>
+              <li><strong>RISC Zero Aggregation:</strong> <code>RiscZeroVerifierRouter</code> (Groth16) verifies compliance + logic proofs</li>
+              <li><strong>Permit2 Witness:</strong> <code>permitWitnessTransferFrom</code> binds wrap approval to <code>actionTreeRoot</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 135-BYTE PAYADDRESS STUDIO -->
+    <section id="tab-payaddress" class="panel" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>135-Byte Base58 <code>PayAddress</code> Inspector &amp; Shielded Invoice Card</h2>
+          <p class="muted">
+            Exact browser implementation of <code>@anomaorg/anoma-app-sdk v2.0.1</code> (<code>src/keys/payAddress.ts</code>):
+            <strong>33B Authority PK + 33B Discovery PK + 33B Encryption PK + 32B Nullifier Commitment + 4B Big-Endian CRC-32 = 135 bytes</strong> (Base58).
+          </p>
+        </div>
+        <div class="actions">
+          <button id="genPayAddrBtn" class="btn btn-primary" type="button">Generate Valid 135B PayAddress</button>
+          <button id="corruptPayAddrBtn" class="btn btn-warn" type="button">Simulate 1-Char Typo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label for="payAddressInput" class="field-label">AnomaPay 135-Byte Base58 PayAddress (paste any real address or generate one above)</label>
+        <div class="row-inline" style="margin-top:6px">
+          <input id="payAddressInput" class="input mono flex-1" type="text" placeholder="Paste Base58 AnomaPay PayAddress..." />
+          <button id="decodePayAddrBtn" class="btn btn-secondary" type="button">Validate &amp; Dissect</button>
+        </div>
+        <div id="payAddrVerdict" class="verdict-banner"></div>
+
+        <!-- Byte Map Visualizer -->
+        <div class="byte-map" aria-label="135-byte PayAddress binary layout">
+          <div class="bseg seg-auth"><span>Bytes 0–32 (33B)</span><strong>Authority PK</strong></div>
+          <div class="bseg seg-disc"><span>Bytes 33–65 (33B)</span><strong>Discovery PK</strong></div>
+          <div class="bseg seg-enc"><span>Bytes 66–98 (33B)</span><strong>Encryption PK</strong></div>
+          <div class="bseg seg-null"><span>Bytes 99–130 (32B)</span><strong>Nullifier Comm.</strong></div>
+          <div class="bseg seg-crc"><span>131–134 (4B)</span><strong>CRC-32</strong></div>
+        </div>
+
+        <div id="payAddrBreakdown" class="key-grid"></div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Shielded Payment Request / Invoice Card</h3>
+            <button id="copyInvoiceBtn" class="btn btn-ghost small-btn" type="button">Copy Payment Request</button>
+          </div>
+          <div class="grid-2-sm">
+            <div class="field">
+              <label for="invToken">BNB Chain Token (BEP-20)</label>
+              <select id="invToken" class="input">
+                <option value="USDT|0x55d398326f99059fF775485246999027B3197955" selected>USDT (BSC Mainnet)</option>
+                <option value="USDC|0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d">USDC (BSC Mainnet)</option>
+                <option value="WBNB|0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c">WBNB (BSC Mainnet)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="invAmount">Requested Amount</label>
+              <input id="invAmount" class="input mono" type="number" min="0.01" step="0.01" value="1250.00" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label for="invMemo">Private Encrypted Memo (DiscoveryPayload only — hidden on BscScan)</label>
+            <input id="invMemo" class="input" type="text" value="Q1 Security Audit Milestone #2 — Confidential Invoice" />
+          </div>
+          <div id="invoicePreviewBox" class="invoice-card"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>SDK v2.0.1 Implementation Notes &amp; Permit2 Binding</h3>
+            <span class="chip">Verified vs GitHub Source</span>
+          </div>
+          <div class="dev-note">
+            <strong>Real Spec Detail Caught in <code>anoma/anoma-app-sdk v2.0.1</code>:</strong>
+            <p class="muted small">
+              While the top-level README references Base64URL, the live <code>v2.0.1</code> implementation in
+              <code>src/keys/payAddress.ts</code> encodes all 135 bytes with <strong>Base58 (<code>bs58</code>)</strong>
+              and validates an unsigned big-endian <strong>CRC-32</strong> checksum. AnomaLens implements the exact live <code>v2.0.1</code> binary codec.
+            </p>
+          </div>
+          <div class="dev-note" style="margin-top:10px">
+            <strong>Canonical Permit2 Witness TypeString (Wrap Flow):</strong>
+            <pre class="mini-code">Witness witness)TokenPermissions(address token,uint256 amount)Witness(bytes32 actionTreeRoot)</pre>
+            <p class="muted small">
+              Binds the sender's BEP-20 Permit2 signature directly to the Anoma Resource Machine <code>actionTreeRoot</code> inside
+              <code>0x4902fDf89CaA9F5957892367FE6ef2fa65Daa607</code>, preventing front-running or parameter tampering.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PUBLIC BSC VS ANOMAPAY SHIELDED PRIVACY X-RAY -->
+    <section id="tab-xray" class="panel" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Public BNB Chain vs. AnomaPay Shielded Privacy X-Ray</h2>
+          <p class="muted">
+            Making onchain privacy intuitive in 10 seconds: compare what anyone on BscScan can scrape from a standard BEP-20 transfer
+            versus what stays cryptographically hidden inside AnomaPay's Resource Machine (ARM).
+          </p>
+        </div>
+      </div>
+
+      <div id="xrayScenarioPills" class="pill-row"></div>
+
+      <div class="split-2">
+        <div class="card xray-public">
+          <div class="card-head">
+            <div>
+              <h3>Standard Public BEP-20 Transfer on BscScan</h3>
+              <p class="muted small">Every field permanently indexed by chain analytics &amp; competitors</p>
+            </div>
+            <span id="publicRiskBadge" class="risk-pill risk-bad">96/100 EXPOSED</span>
+          </div>
+          <div id="publicLeakRows" class="xray-list"></div>
+        </div>
+
+        <div class="card xray-shielded">
+          <div class="card-head">
+            <div>
+              <h3>AnomaPay v2 Shielded ARM Settlement on BSC</h3>
+              <p class="muted small">UTXO Resource Commitments + Unlinkable Nullifiers + RISC Zero Proofs</p>
+            </div>
+            <span id="shieldedRiskBadge" class="risk-pill risk-good">4/100 SHIELDED</span>
+          </div>
+          <div id="shieldedSafeRows" class="xray-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Interactive Privacy Lifecycle Flow (Wrap → Shielded Transfer → Selective Unwrap)</h3>
+          <span class="chip">BNB Chain + Anoma Resource Machine</span>
+        </div>
+        <div class="flow-grid">
+          <div class="flow-step">
+            <span class="step-tag">1. WRAP (BEP-20 → ARM)</span>
+            <strong>Permit2 Witness Lock</strong>
+            <p class="muted small">Deposits USDT/USDC into <code>0x4902...a607</code>; creates encrypted persistent commitment in the Merkle tree.</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-tag">2. SHIELDED TRANSFER</span>
+            <strong>Zero Public Linkability</strong>
+            <p class="muted small">Consumes old note via Nullifier, creates recipient commitment + encrypted <code>DiscoveryPayload</code>; verified by RISC Zero Groth16.</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-tag">3. PAYADDRESS RECEIVE</span>
+            <strong>No Public EVM Exposure</strong>
+            <p class="muted small">Recipient shares a 135-byte Base58 <code>PayAddress</code>; indexer scans encrypted discovery tags locally with <code>discoveryPrivateKey</code>.</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-tag">4. UNWRAP (OPTIONAL)</span>
+            <strong>Clean BEP-20 Exit</strong>
+            <p class="muted small">Unwraps exact amount to any fresh BSC receiver via <code>safeTransfer</code> without linking back to the original treasury wallet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SHIELDED PAYROLL BATCH & SDK V2.0.1 EXPORTER -->
+    <section id="tab-payroll" class="panel" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Shielded BNB Chain Payroll Batch &amp; <code>@anomaorg/anoma-app-sdk v2.0.1</code> Exporter</h2>
+          <p class="muted">
+            Validate a multi-recipient shielded payout batch on BNB Smart Chain, compute exact <code>labelRef</code> token bindings,
+            and export runnable TypeScript code configured for AnomaPay's live production endpoints.
+          </p>
+        </div>
+        <div class="actions">
+          <button id="addRecipientBtn" class="btn btn-secondary" type="button">+ Add Recipient</button>
+          <button id="exportBatchJsonBtn" class="btn btn-primary" type="button">Export Audit JSON</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <article class="kpi-card">
+          <span class="kpi-label">Validated Recipients</span>
+          <strong id="payCountKpi" class="kpi-val mono">0 / 0</strong>
+          <span class="kpi-sub">135-byte CRC-32 checked</span>
+        </article>
+        <article class="kpi-card accent-gold">
+          <span class="kpi-label">Total Shielded Payout</span>
+          <strong id="payTotalKpi" class="kpi-val mono">$0.00</strong>
+          <span class="kpi-sub">Hidden from public BscScan</span>
+        </article>
+        <article class="kpi-card accent-emerald">
+          <span class="kpi-label">ARM Output Resources</span>
+          <strong id="payResourcesKpi" class="kpi-val mono">0 notes</strong>
+          <span class="kpi-sub">Recipients + change commitment</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Computed <code>labelRef</code> Hash</span>
+          <strong id="payLabelRefKpi" class="kpi-val mono small-hash">—</strong>
+          <span class="kpi-sub">keccak256(forwarder || token)</span>
+        </article>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Shielded Recipients (BNB Chain USDT / USDC)</h3>
+          <span class="chip">All PayAddresses CRC-32 Verified</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Role / Alias</th>
+                <th>135-Byte AnomaPay PayAddress</th>
+                <th>Token</th>
+                <th>Amount</th>
+                <th>Checksum</th>
+              </tr>
+            </thead>
+            <tbody id="payrollBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Generated <code>@anomaorg/anoma-app-sdk v2.0.1</code> TypeScript Batch Script</h3>
+          <button id="copySdkBtn" class="btn btn-ghost small-btn" type="button">Copy TypeScript</button>
+        </div>
+        <pre id="sdkCodeBox" class="code-box"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>AnomaLens · Built for BNB Chain Privacy Hackathon 2027 (AnomaPay Track — Onchain Privacy Made Easy)</span>
+    <span>100% Read-Only Client-Side · Zero Private Keys · MIT Open Source</span>
+  </footer>
+
+  <!-- Built-in Presentation Overlay for ?scene=1..6 Video Pitch Capture -->
+  <div id="sceneOverlay" class="scene-overlay hidden" role="region" aria-live="polite">
+    <div class="scene-badge-row"><span id="sceneBadge" class="scene-badge">STEP 1 / 6</span></div>
+    <div class="scene-caption-box">
+      <p id="sceneCaptionText" class="scene-caption-text"></p>
+      <div class="scene-bar-track"><div id="sceneBarFill" class="scene-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <script src="./crypto-anoma.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
